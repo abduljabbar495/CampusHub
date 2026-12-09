@@ -1,16 +1,72 @@
 {% extends "base.html" %}
-{% block title %}Register{% endblock %}
+{% block title %}Create account{% endblock %}
 {% block content %}
-<div class="auth-card" style="max-width:560px">
-  <div class="card shadow"><div class="card-body p-4">
-    <h1 class="h4 mb-3">Create your account</h1>
-    <p class="text-muted small">Students can sign in immediately. Teacher accounts must be approved by an administrator.</p>
-    <form method="post" novalidate>
+<section class="auth-shell register-shell">
+  <div class="auth-intro">
+    <div class="auth-mark">CH</div>
+    <span class="auth-eyebrow">CAMPUSHUB · CAMPUS COMMUNITY</span>
+    <h1>One campus.<br><span>One connected hub.</span></h1>
+    <p>Create your account to access campus services, updates and tools in one secure place.</p>
+    <div class="auth-perks">
+      <div><span class="perk-icon">✓</span><span>Secure role-based access</span></div>
+      <div><span class="perk-icon">✓</span><span>Your campus ID stays linked to your account</span></div>
+      <div><span class="perk-icon">✓</span><span>Administrator approval for staff accounts</span></div>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-panel-heading">
+      <span class="auth-eyebrow">GET STARTED</span>
+      <h2>Create your account</h2>
+      <p>Enter your details and choose your campus role.</p>
+    </div>
+    <form method="post" novalidate id="register-form">
       {% csrf_token %}
-      {% include "generic/fields.html" %}
-      <button class="btn btn-primary w-100">Register</button>
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-section-label">ACCOUNT DETAILS</div>
+      {% for field in form %}
+        {% if field.name == "username" or field.name == "first_name" or field.name == "last_name" or field.name == "email" or field.name == "password1" or field.name == "password2" or field.name == "role" %}
+          <div class="mb-3 field-wrap{% if field.name == 'role' %} role-field{% endif %}" {% if field.name == 'role' %}data-role-control{% endif %}>
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <div class="form-section-label mt-4">CAMPUS IDENTITY</div>
+      {% for field in form %}
+        {% if field.name == "student_id" or field.name == "teacher_id" or field.name == "staff_id" or field.name == "guard_id" or field.name == "department" %}
+          <div class="mb-3 field-wrap" {% if field.name != 'department' %}data-id-field="{{ field.name }}"{% endif %}>
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button class="btn btn-primary auth-submit w-100" type="submit">Create account <span aria-hidden="true">→</span></button>
     </form>
-    <div class="text-center small mt-3"><a href="{% url 'accounts:login' %}">Back to sign in</a></div>
-  </div></div>
-</div>
+    <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+    <p class="auth-note">By creating an account, you confirm that the information provided is accurate.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const role = document.getElementById('id_role');
+  const mapping = {student: 'student_id', teacher: 'teacher_id', staff: 'staff_id', guard: 'guard_id'};
+  const updateIdField = () => {
+    const selected = mapping[role?.value];
+    document.querySelectorAll('[data-id-field]').forEach((wrap) => {
+      const active = wrap.dataset.idField === selected;
+      wrap.hidden = !active;
+      const input = wrap.querySelector('input');
+      if (input) { input.required = active; if (!active) input.value = ''; }
+    });
+  };
+  role?.addEventListener('change', updateIdField);
+  updateIdField();
+})();
+</script>
 {% endblock %}

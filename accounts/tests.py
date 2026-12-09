@@ -50,6 +50,43 @@ class SecurityTests(TestCase):
         self.assertEqual(resp.status_code, 200)
 
 
+class RegistrationTests(TestCase):
+    def test_public_registration_exposes_four_roles(self):
+        response = self.client.get(reverse("accounts:register"))
+        self.assertEqual(response.status_code, 200)
+        form = response.context["form"]
+        self.assertEqual([value for value, _ in form.fields["role"].choices],
+                         ["student", "teacher", "staff", "guard"])
+
+    def test_student_registration_uses_student_id_and_is_active(self):
+        response = self.client.post(reverse("accounts:register"), {
+            "username": "newstudent", "first_name": "New", "last_name": "Student",
+            "email": "student@example.com", "role": "student", "student_id": "STU-1001",
+            "password1": PASSWORD, "password2": PASSWORD,
+        })
+        self.assertRedirects(response, reverse("accounts:login"))
+        user = User.objects.get(username="newstudent")
+        self.assertEqual(user.student_id, "STU-1001")
+        self.assertTrue(user.is_approved)
+
+    def test_staff_registration_uses_staff_id_and_waits_for_approval(self):
+        response = self.client.post(reverse("accounts:register"), {
+            "username": "newstaff", "first_name": "New", "last_name": "Staff",
+            "email": "staff@example.com", "role": "staff", "staff_id": "STAFF-1001",
+            "password1": PASSWORD, "password2": PASSWORD,
+        })
+        self.assertRedirects(response, reverse("accounts:login"))
+        user = User.objects.get(username="newstaff")
+        self.assertEqual(user.staff_id, "STAFF-1001")
+        self.assertFalse(user.is_approved)
+
+    def test_admin_and_management_are_not_public_registration_roles(self):
+        response = self.client.get(reverse("accounts:register"))
+        role_choices = [value for value, _ in response.context["form"].fields["role"].choices]
+        self.assertNotIn("admin", role_choices)
+        self.assertNotIn("management", role_choices)
+
+
 class AttendanceTests(TestCase):
     def setUp(self):
         self.teacher = make_user("t1", "teacher")

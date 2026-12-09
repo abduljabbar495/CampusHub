@@ -9,7 +9,7 @@ class CampusUserAdmin(UserAdmin):
     list_display = ("username", "email", "role", "is_active", "is_approved", "mfa_enabled")
     list_filter = ("role", "is_active", "is_approved", "mfa_enabled")
     fieldsets = UserAdmin.fieldsets + (
-        ("CampusHub", {"fields": ("role", "student_id", "phone", "department", "program", "batch", "address", "photo", "is_approved", "failed_attempts", "locked_until")}),
+        ("CampusHub", {"fields": ("role", "student_id", "teacher_id", "staff_id", "guard_id", "phone", "department", "program", "batch", "address", "photo", "is_approved", "failed_attempts", "locked_until")}),
     )
 
 

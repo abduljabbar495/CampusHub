@@ -208,7 +208,7 @@ class UserList(BaseList):
     actions = [("Edit", "accounts:user_edit", "btn-outline-primary", True)]
     create_url = "accounts:user_create"
     create_label = "Create user"
-    search_fields = ("username", "email", "first_name", "last_name", "student_id")
+    search_fields = ("username", "email", "first_name", "last_name", "student_id", "teacher_id", "staff_id", "guard_id")
 
 
 class UserCreate(BaseCreate):

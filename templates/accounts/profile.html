@@ -13,10 +13,8 @@
         <dt class="col-sm-4">Username</dt><dd class="col-sm-8">{{ user.username }}</dd>
         <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ user.email|default:"—" }}</dd>
         <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ user.phone|default:"—" }}</dd>
-        {% if user.role == "student" %}
-        <dt class="col-sm-4">Student ID</dt><dd class="col-sm-8">{{ user.student_id|default:"—" }}</dd>
-        <dt class="col-sm-4">Program / Batch</dt><dd class="col-sm-8">{{ user.program|default:"—" }} / {{ user.batch|default:"—" }}</dd>
-        {% endif %}
+        <dt class="col-sm-4">Campus ID</dt><dd class="col-sm-8">{% if user.student_id %}{{ user.student_id }}{% elif user.teacher_id %}{{ user.teacher_id }}{% elif user.staff_id %}{{ user.staff_id }}{% elif user.guard_id %}{{ user.guard_id }}{% else %}—{% endif %}</dd>
+        {% if user.role == "student" %}<dt class="col-sm-4">Program / Batch</dt><dd class="col-sm-8">{{ user.program|default:"—" }} / {{ user.batch|default:"—" }}</dd>{% endif %}
         <dt class="col-sm-4">Department</dt><dd class="col-sm-8">{{ user.department|default:"—" }}</dd>
         <dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ user.address|default:"—" }}</dd>
       </dl>

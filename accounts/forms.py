@@ -75,23 +75,51 @@ class RegisterForm(StyleMixin, UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "first_name", "last_name", "email", "role", "student_id", "department")
+        fields = ("username", "first_name", "last_name", "email", "role",
+                  "student_id", "teacher_id", "staff_id", "guard_id", "department")
+
+    ROLE_ID_FIELDS = {
+        "student": "student_id",
+        "teacher": "teacher_id",
+        "staff": "staff_id",
+        "guard": "guard_id",
+    }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["role"].choices = [(r, l) for r, l in User.Role.choices if r in ("student", "teacher")]
+        public_roles = ("student", "teacher", "staff", "guard")
+        self.fields["role"].choices = [(r, l) for r, l in User.Role.choices if r in public_roles]
+        self.fields["role"].label = "Account type"
+        self.fields["role"].help_text = "Choose the role that matches your campus identity."
         self.fields["first_name"].required = True
         self.fields["last_name"].required = True
+        for field_name in self.ROLE_ID_FIELDS.values():
+            self.fields[field_name].required = False
+            self.fields[field_name].label = {
+                "student_id": "Student ID", "teacher_id": "Teacher ID",
+                "staff_id": "Staff ID", "guard_id": "Security Guard ID",
+            }[field_name]
+        for field_name in ("student_id", "teacher_id", "staff_id", "guard_id"):
+            self.fields[field_name].help_text = "Enter the ID issued by your institution."
 
-    def clean_role(self):
-        role = self.cleaned_data["role"]
-        if role not in ("student", "teacher"):
-            raise forms.ValidationError("Invalid role.")
-        return role
+    def clean(self):
+        cleaned = super().clean()
+        role = cleaned.get("role")
+        required_field = self.ROLE_ID_FIELDS.get(role)
+        if not required_field:
+            self.add_error("role", "Please select a valid account type.")
+            return cleaned
+        value = cleaned.get(required_field)
+        if not value:
+            self.add_error(required_field, "This ID is required for the selected account type.")
+        for field_name in self.ROLE_ID_FIELDS.values():
+            if field_name != required_field:
+                cleaned[field_name] = None
+        return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.is_approved = user.role == "student"  # teachers wait for admin approval
+        user.is_approved = user.role == "student"
         if commit:
             user.save()
         return user
@@ -102,7 +130,7 @@ class AdminUserCreateForm(StyleMixin, UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         model = User
-        fields = ("username", "first_name", "last_name", "email", "role", "student_id", "department")
+        fields = ("username", "first_name", "last_name", "email", "role", "student_id", "teacher_id", "staff_id", "guard_id", "department")
 
 
 class ProfileForm(BModelForm):
@@ -117,7 +145,7 @@ class AdminUserForm(BModelForm):
 
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "email", "role", "student_id", "department",
+        fields = ["first_name", "last_name", "email", "role", "student_id", "teacher_id", "staff_id", "guard_id", "department",
                   "is_active", "is_approved"]
 
     def clean(self):

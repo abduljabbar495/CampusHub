@@ -24,11 +24,14 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, blank=True)
     department = models.CharField(max_length=100, blank=True)
     student_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    teacher_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    staff_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    guard_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     program = models.CharField(max_length=100, blank=True)
     batch = models.CharField(max_length=30, blank=True)
     address = models.CharField(max_length=255, blank=True)
     photo = models.ImageField(upload_to=UploadTo("photos"), blank=True)
-    is_approved = models.BooleanField(default=True, help_text="Teachers must be approved by an administrator.")
+    is_approved = models.BooleanField(default=True, help_text="Non-student accounts must be approved by an administrator.")
 
     # MFA (TOTP). The secret is stored encrypted.
     mfa_enabled = models.BooleanField(default=False)
