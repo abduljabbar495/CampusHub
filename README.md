@@ -24,7 +24,7 @@ Roles: Student · Teacher · Administrative Staff · Security Guard · System Ad
 - **Audit logging** – logins, failures, MFA, CRUD, exports, access-denied, visitor scans (`/audit/`).
 - **Secure file uploads** – extension whitelist, 10 MB limit, random UUID file names, served only to signed-in users.
 - Input validation via Django forms; CSRF; secure/HttpOnly cookies; HSTS + HTTPS redirect in production; clickjacking protection; 1-hour idle session timeout; CSV-injection guard on exports; visitor ID numbers encrypted.
-- Teacher self-registrations require administrator approval.
+- Student self-registration is activated immediately. Teacher, Administrative Staff and Security Guard self-registrations require administrator approval. System Administrator and University Management accounts are created only by an administrator. Registration collects the matching Student ID, Teacher ID, Staff ID or Security Guard ID.
 
 ## Run locally
 
@@ -83,3 +83,23 @@ templates/   Bootstrap 5 templates (generic list/form/delete templates are reuse
 - **macOS/Linux:** run `chmod +x run_linux_mac.sh && ./run_linux_mac.sh`.
 
 The first run installs dependencies, creates database migrations, migrates SQLite, asks you to create an administrator, and starts the development server at http://127.0.0.1:8000/.
+
+
+## Deploy on Vercel (Django)
+
+This project now includes `api/index.py` and `vercel.json` for Vercel's Python runtime.
+
+1. Push the contents of this `campushub` folder to your GitHub repository.
+2. In Vercel, import that repository. Set **Root Directory** to `campushub` if the repository contains a parent folder; otherwise leave it at `./`.
+3. In **Project Settings → Environment Variables**, add:
+   - `DEBUG` = `0`
+   - `SECRET_KEY` = a long, random, private Django secret key
+   - `FIELD_ENCRYPTION_KEY` = a separate stable encryption key (keep it safe; changing it can make existing encrypted values unreadable)
+   - `DATABASE_URL` = your managed PostgreSQL connection string (Neon or another PostgreSQL provider)
+4. Redeploy. The Vercel deployment hostname is added to `ALLOWED_HOSTS` automatically; the known `campushub-two-iota.vercel.app` domain is also allowed.
+5. Run database migrations against the hosted PostgreSQL database before using the app:
+   `python manage.py migrate`
+   You can run this from your local project terminal after setting `DATABASE_URL` to the hosted database URL. Do not rely on the bundled SQLite file for production.
+6. Check the deployment logs if the build fails, then test registration, login, dashboard, and form submissions.
+
+**Important:** SQLite is suitable for local development only on Vercel. Vercel serverless filesystems are ephemeral, so a local `db.sqlite3` can reset or differ between function instances. Use PostgreSQL via `DATABASE_URL` for persistent users, courses, attendance, incidents, and other records. Uploaded media also needs persistent object storage (for example, S3-compatible storage); local Vercel storage is not durable.
