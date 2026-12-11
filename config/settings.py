@@ -114,10 +114,22 @@ elif env("DB_ENGINE", "sqlite").lower() == "mysql":
         }
     }
 else:
+    SQLITE_PATH = BASE_DIR / "db.sqlite3"
+    if ON_VERCEL:
+        # The Vercel bundle (/var/task) is read-only, so SQLite cannot write sessions,
+        # failed-login counters or new users there and every login fails. Copy the
+        # bundled database to the writable /tmp folder once per function instance.
+        # Changes made there are NOT permanent: set DATABASE_URL for real persistence.
+        import shutil
+
+        writable = Path("/tmp/campushub-db.sqlite3")
+        if not writable.exists() and SQLITE_PATH.exists():
+            shutil.copyfile(SQLITE_PATH, writable)
+        SQLITE_PATH = writable
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": SQLITE_PATH,
         }
     }
 
@@ -139,6 +151,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY") or SECRET_KEY
+
+if ON_VERCEL and not DATABASE_URL:
+    # Each Vercel instance has its own /tmp copy of SQLite, so keep sessions in a signed
+    # cookie; otherwise a request served by another instance would log the user out.
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 SESSION_COOKIE_AGE = 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True

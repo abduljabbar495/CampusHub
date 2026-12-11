@@ -102,4 +102,6 @@ This project now includes `api/index.py` and `vercel.json` for Vercel's Python r
    You can run this from your local project terminal after setting `DATABASE_URL` to the hosted database URL. Do not rely on the bundled SQLite file for production.
 6. Check the deployment logs if the build fails, then test registration, login, dashboard, and form submissions.
 
+**Without `DATABASE_URL`:** the bundled `db.sqlite3` is copied to `/tmp` on each Vercel instance (the bundle is read-only, which otherwise breaks every login) and sessions use signed cookies. It ships with the `seed_demo` accounts (`demo_admin`, `demo_staff`, `demo_teacher`, `demo_guard`, `demo_mgmt`, `demo_student`; password `CampusHub@2026!`). Anything created on the site (new registrations, password changes) is lost when the instance recycles.
+
 **Important:** SQLite is suitable for local development only on Vercel. Vercel serverless filesystems are ephemeral, so a local `db.sqlite3` can reset or differ between function instances. Use PostgreSQL via `DATABASE_URL` for persistent users, courses, attendance, incidents, and other records. Uploaded media also needs persistent object storage (for example, S3-compatible storage); local Vercel storage is not durable.
