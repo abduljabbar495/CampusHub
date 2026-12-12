@@ -9,3 +9,6 @@ venv/
 .venv/
 
 .vercel/
+.vercel
+.env*
+!.env.example
